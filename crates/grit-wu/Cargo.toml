@@ -1,0 +1,10 @@
+[package]
+name = "grit-wu"
+description = "Color quantizer by Xiaolin Wu"
+license = "FreeImage OR GPL-2.0-only"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
