@@ -1,0 +1,10 @@
+[package]
+name = "grit-gbfs"
+description = "Writes and updates GBFS archives"
+license = "GPL-2.0-only"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
