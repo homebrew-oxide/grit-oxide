@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2005-2010 J Vijn
 
-use crate::{Bitmap, Color, Quantizer};
+use crate::{Bitmap, Color, Quantize};
 
 /// Bit 31 of the offset of [`pack_bits`]: pixels that are 0 change too.
 #[doc(alias = "BUP_BASE0")]
-const OFFSET_ZERO: u32 = 1 << 31;
+pub const OFFSET_ON_ZERO: u32 = 1 << 31;
 /// Bit 30 of the offset of [`pack_bits`]: the first pixel is in the high bits.
 #[doc(alias = "BUP_BEBIT")]
-const HIGH_BITS_FIRST: u32 = 1 << 30;
+pub const HIGH_BITS_FIRST: u32 = 1 << 30;
 
 /// Red and blue of 15 bit colors change places.
 #[doc(alias = "swap_rgb16")]
@@ -30,8 +30,8 @@ pub fn pack_bits(source: &[u8], depth: u32, offset: u32) -> Vec<u8> {
     } else {
         0
     };
-    let every = offset & OFFSET_ZERO != 0;
-    let offset = offset & !(OFFSET_ZERO | HIGH_BITS_FIRST);
+    let every = offset & OFFSET_ON_ZERO != 0;
+    let offset = offset & !(OFFSET_ON_ZERO | HIGH_BITS_FIRST);
 
     let mut packed = Vec::with_capacity(source.len() * step as usize / 8 + 4);
     let (mut buffer, mut shift) = (0, 0);
@@ -59,8 +59,8 @@ pub fn pack_bits(source: &[u8], depth: u32, offset: u32) -> Vec<u8> {
 /// in [`pack_bits`].
 #[doc(alias = "data_bit_unpack")]
 pub fn unpack_bits(source: &[u8], offset: u32) -> Vec<u8> {
-    let every = offset & OFFSET_ZERO != 0;
-    let offset = offset & !(OFFSET_ZERO | HIGH_BITS_FIRST);
+    let every = offset & OFFSET_ON_ZERO != 0;
+    let offset = offset & !(OFFSET_ON_ZERO | HIGH_BITS_FIRST);
     let widen = |pixel: u32| {
         if pixel != 0 || every {
             pixel.wrapping_add(offset)
@@ -87,10 +87,10 @@ fn words(bytes: &[u8]) -> impl Iterator<Item = u32> {
 impl Bitmap {
     /// Converts to 8 bits per pixel. True color goes through the quantizer.
     #[doc(alias = "dib_convert")]
-    pub fn to_8bpp(&self, quantizer: &mut dyn Quantizer) -> Option<Self> {
+    pub fn to_8bpp(&self, quantize: Quantize) -> Option<Self> {
         let mut target = Self::new(self.width, self.height, 8)?;
         if self.depth > 8 {
-            let (indices, palette) = quantizer.quantize(self.width, &self.true_color(), 256);
+            let (indices, palette) = quantize(&self.true_color(), 256);
             for index in 0..256 {
                 let [red, green, blue] = palette.get(index).copied().unwrap_or_default();
                 target.set_color(index, Color::rgb(red, green, blue));
@@ -190,18 +190,10 @@ impl Bitmap {
 mod tests {
     use super::*;
 
-    struct Fixed;
-
-    impl Quantizer for Fixed {
-        fn quantize(
-            &mut self,
-            width: usize,
-            pixels: &[[u8; 3]],
-            colors: usize,
-        ) -> (Vec<u8>, Vec<[u8; 3]>) {
-            assert_eq!((width, colors), (3, 256));
-            ((1..=pixels.len() as u8).collect(), pixels.to_vec())
-        }
+    /// Every pixel is its own color.
+    fn no_reduction(pixels: &[[u8; 3]], colors: usize) -> (Vec<u8>, Vec<[u8; 3]>) {
+        assert_eq!(colors, 256);
+        ((1..=pixels.len() as u8).collect(), pixels.to_vec())
     }
 
     #[test]
@@ -220,11 +212,11 @@ mod tests {
     fn the_offset_leaves_the_last_zeros_alone() {
         assert_eq!(pack_bits(&[0, 5, 0, 0], 4, 1), [0x4F, 0, 0, 0]);
         assert_eq!(
-            pack_bits(&[0, 5, 0, 0], 4, 1 | OFFSET_ZERO),
+            pack_bits(&[0, 5, 0, 0], 4, 1 | OFFSET_ON_ZERO),
             [0x4F, 0xFF, 0, 0]
         );
         assert_eq!(unpack_bits(&[0, 5, 1], 0x100), [0, 0, 5, 1, 1, 1, 0, 0]);
-        assert_eq!(unpack_bits(&[0, 5], 0x100 | OFFSET_ZERO), [0, 1, 5, 1]);
+        assert_eq!(unpack_bits(&[0, 5], 0x100 | OFFSET_ON_ZERO), [0, 1, 5, 1]);
     }
 
     #[test]
@@ -234,14 +226,14 @@ mod tests {
             .pixels_mut()
             .copy_from_slice(&[0x12, 0x34, 0x56, 0x78]);
         bitmap.set_color(1, Color::rgb(8, 16, 24));
-        let converted = bitmap.to_8bpp(&mut Fixed).unwrap();
+        let converted = bitmap.to_8bpp(no_reduction).unwrap();
         assert_eq!(converted.pixels(), [1, 2, 3, 4]);
         assert_eq!(converted.color(1), Color::rgb(8, 16, 24));
         assert_eq!(converted.color(16), Color::rgb(16, 0, 0));
 
         let mut bitmap = Bitmap::new(3, 1, 1).unwrap();
         bitmap.pixels_mut()[0] = 0b1010_0000;
-        assert_eq!(bitmap.to_8bpp(&mut Fixed).unwrap().pixels(), [1, 0, 1, 0]);
+        assert_eq!(bitmap.to_8bpp(no_reduction).unwrap().pixels(), [1, 0, 1, 0]);
     }
 
     #[test]
@@ -261,7 +253,7 @@ mod tests {
         bitmap.pixels_mut()[..9].copy_from_slice(&[8, 16, 24, 0, 0, 255, 255, 0, 0]);
         let converted = bitmap.to_16bpp().unwrap();
         assert_eq!(converted.pixels(), [0x41, 0x0C, 0, 0x7C, 0x1F, 0, 0, 0]);
-        let reduced = bitmap.to_8bpp(&mut Fixed).unwrap();
+        let reduced = bitmap.to_8bpp(no_reduction).unwrap();
         assert_eq!(reduced.pixels(), [1, 2, 3, 0]);
         assert_eq!(reduced.color(1), Color::rgb(255, 0, 0));
         assert_eq!(reduced.color(3), Color::default());

@@ -13,7 +13,7 @@ mod convert;
 mod retile;
 mod tilemap;
 
-pub use convert::{pack_bits, swap_red_blue, unpack_bits};
+pub use convert::{HIGH_BITS_FIRST, OFFSET_ON_ZERO, pack_bits, swap_red_blue, unpack_bits};
 pub use tilemap::{Entry, Field, MapFlags, MapFormat, Tilemap};
 
 /// The largest bitmap in bytes. Sizes come from files and options, which may
@@ -73,17 +73,9 @@ impl Color {
     }
 }
 
-/// Reduces true color pixels to a palette.
-pub trait Quantizer {
-    /// Returns a palette index for every pixel and at most `colors` colors.
-    /// The pixels are red, green, blue.
-    fn quantize(
-        &mut self,
-        width: usize,
-        pixels: &[[u8; 3]],
-        colors: usize,
-    ) -> (Vec<u8>, Vec<[u8; 3]>);
-}
+/// Reduces pixels of red, green and blue to at most as many colors as the second
+/// argument says. Returns a palette index for every pixel, and the palette.
+pub type Quantize = fn(&[[u8; 3]], usize) -> (Vec<u8>, Vec<[u8; 3]>);
 
 /// A bitmap with 1, 4, 8, 16, 24 or 32 bits per pixel.
 #[doc(alias = "CLDIB")]
