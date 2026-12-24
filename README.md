@@ -12,14 +12,12 @@ grit-oxide converts images to tiles, maps, bitmaps and palettes for the Nintendo
 |---|---|
 | Input | PNG, BMP, GIF (first frame), TGA, PCX and JPEG |
 | Graphics | Tiles and bitmaps with 1, 2, 4, 8 or 16 bits per pixel, A3I5 and A5I3 textures of the DS |
-| Maps | Regular and affine, flat or in screen blocks, custom entry formats |
+| Maps | Regular and affine, flat or in screen blocks, metatiles, custom entry formats |
 | Tile reduction | Repeated, mirrored and recolored tiles are stored once |
-| Metatiles | Blocks of tiles with a map of their own |
 | Palettes | Ranges, transparent color, reduction of true color images to 256 colors |
 | Shared data | One tileset or palette for several images |
 | Compression | LZ77, Huffman and run-length encoding for the functions of the BIOS |
 | Output | C, GNU assembler, binary files, GBFS archives, GRF files, C headers |
-| Option files | `ball.grit` holds the options for `ball.png` |
 
 Name, arguments, messages and output files are those of grit 0.9.2, so makefiles that call it keep working.
 
@@ -80,7 +78,6 @@ A value follows its option with or without a space. Run `grit` without arguments
 | `-fa` | Add to the output file, or replace the same symbol in it |
 | `-gS`, `-pS` | Share the tileset or the palette |
 | `-fx{file}` | Keep the shared tileset in an image: BMP, PNG, GIF or TGA |
-| `-ff{file}` | Read options from another file |
 | `-W3` | Print every step |
 
 ## Differences from grit
@@ -92,19 +89,13 @@ The output is the same for the same input, except where grit crashes or writes a
 | Input formats | TIFF, PSD and the other formats of FreeImage are not supported |
 | JPEG | Colors can differ a little, most at sharp edges |
 | Errors | An output that can't be written, data types above 32 bits, a failed tiling and damaged images end with a message and exit code 1 |
-| Padding | Bytes that fill data up to a multiple of 4 are zero |
-| Empty data | Huffman compression of an empty palette gives a warning |
-| Ranges | Pixels outside of the image and colors outside of the palette are 0 |
+| Unset bytes | Padding, pixels outside of the image and colors outside of the palette are 0 |
 | Textures | The alpha values of A3I5 and A5I3 follow `-al`, `-at` and the tiles |
 | Shared palettes | `-pS` reads the palette of the last run from the assembler file with any data type and compression |
 | Maps | Entries with fewer than 8 bits, or with 24 or 32 bits, are written in full |
 | Option files | An empty file has no effect, and long lines stay in one piece |
-| BMP | Files with an OS/2 header, or with a gap before the pixels, have the right colors |
-| GIF | Interlaced images with fewer than 5 rows are complete |
-| TGA | Palettes with 15 bits per color, or with a first color other than 0, are read |
-| PCX | Images with 16 colors and an odd width have their last column, and images can be one pixel wide or high |
-
-In `-fr` files, the size in the header is 4 larger than the data, as in grit.
+| BMP, TGA | OS/2 headers, a gap before the pixels, and palettes that do not start at 0 are read right |
+| GIF, PCX | Interlaced GIF images with fewer than 5 rows and 16 color PCX images with an odd width are complete |
 
 The tool is tested on macOS. Its output is compared with that of grit 0.9.2, but not shown on a real console.
 
