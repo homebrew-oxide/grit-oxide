@@ -1,0 +1,13 @@
+[package]
+name = "libgrit"
+description = "Converts bitmaps to graphics, maps and palettes for the Nintendo DS and Game Boy Advance"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+cldib = { path = "../cldib" }
+
+[lints]
+workspace = true
