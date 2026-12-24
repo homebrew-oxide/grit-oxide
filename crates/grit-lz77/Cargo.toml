@@ -1,0 +1,10 @@
+[package]
+name = "grit-lz77"
+description = "LZ77 compressor for the BIOS of Game Boy Advance and Nintendo DS"
+license = "GPL-2.0-only"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
