@@ -1,0 +1,17 @@
+[package]
+name = "grit-image"
+description = "Reads and writes image files the way grit does"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+cldib = { path = "../cldib" }
+png = "0.18.1"
+weezl = { version = "0.2.1", default-features = false, features = ["std"] }
+zune-core = { version = "0.5.6", default-features = false, features = ["std"] }
+zune-jpeg = { version = "0.5.19", default-features = false, features = ["std"] }
+
+[lints]
+workspace = true
