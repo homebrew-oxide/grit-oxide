@@ -1,0 +1,21 @@
+grit-oxide is a Rust rewrite of grit.
+
+Upstream: https://github.com/devkitPro/grit
+Based on commit: 5209ac206360dacf2a2e64d5a6a60ea3a38f512e
+Copyright (c) 2005-2010 J Vijn (cearn)
+
+This is an altered version and not the original software.
+
+The parts of grit have different licenses, and each part is in its own crate.
+LICENSE covers every crate that has no LICENSE file of its own.
+
+crates/grit-wu
+  Color quantizer by Xiaolin Wu, in the version of FreeImage by Herve Drolon.
+  FreeImage Public License 1.0 or GPL-2.0, see crates/grit-wu/LICENSE and
+  crates/grit-wu/LICENSE-GPL.
+crates/grit-lz77
+  LZ77 compressor by Haruhiko Okumura, Damian Yerrick and J Vijn.
+  GPL-2.0, see crates/grit-lz77/LICENSE.
+crates/grit-gbfs
+  GBFS archives by Damian Yerrick and J Vijn.
+  GPL-2.0, see crates/grit-gbfs/LICENSE.
