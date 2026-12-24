@@ -1,0 +1,19 @@
+[package]
+name = "grit"
+description = "Converts images for the Nintendo DS and Game Boy Advance"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+cldib = { path = "../cldib" }
+grit-gbfs = { path = "../grit-gbfs" }
+grit-image = { path = "../grit-image" }
+grit-lz77 = { path = "../grit-lz77" }
+grit-wu = { path = "../grit-wu" }
+jiff = { version = "0.2", default-features = false, features = ["std", "tz-system"] }
+libgrit = { path = "../libgrit" }
+
+[lints]
+workspace = true

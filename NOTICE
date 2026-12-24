@@ -9,6 +9,10 @@ This is an altered version and not the original software.
 The parts of grit have different licenses, and each part is in its own crate.
 LICENSE covers every crate that has no LICENSE file of its own.
 
+crates/libgrit/src/huffman.rs
+  Huffman compressor by Michael Theall, 2022. MIT.
+crates/libgrit/src/sort.rs
+  Sort algorithm of libc++, by the contributors of the LLVM project. MIT.
 crates/grit-wu
   Color quantizer by Xiaolin Wu, in the version of FreeImage by Herve Drolon.
   FreeImage Public License 1.0 or GPL-2.0, see crates/grit-wu/LICENSE and
